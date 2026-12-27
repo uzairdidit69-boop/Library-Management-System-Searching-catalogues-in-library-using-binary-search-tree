@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
@@ -54,7 +55,10 @@ class Settings(BaseSettings):
 
     @property
     def async_database_url(self) -> tuple[str, bool]:
-        return normalize_async_db_url(self.DATABASE_URL)
+        url = self.DATABASE_URL
+        if os.environ.get("VERCEL") and url == "sqlite+aiosqlite:///./library.db":
+            url = "sqlite+aiosqlite:////tmp/library.db"
+        return normalize_async_db_url(url)
 
     @property
     def async_direct_url(self) -> tuple[str, bool]:
